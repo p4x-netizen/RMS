@@ -257,6 +257,90 @@ app.put('/updatehouse/:id', (req,res)=>{
     })
 })
 
+app.post('/apply', (req,res)=>{
+    const sql = "INSERT INTO tenants(`name`,`phone`,`house_id`,`move_in`) VALUES(?,?,?,?)"
+    const values = [
+        req.body.name,
+        req.body.phone,
+        req.body.house_id,
+        req.body.move_in
+    ]
+    db.query(sql, values, (err,data)=>{
+        if(err){
+            console.log(err)
+            return res.status(400).json(err)
+        }
+        return res.status(200).json(data)
+    })
+})
+
+
+app.get('/apply/:id', (req,res)=>{
+    const HouseID = req.params.id
+    const sql = "SELECT * FROM Houses WHERE id = ?"
+    db.query(sql, [HouseID], (err,data)=>{
+        if(err){
+            console.log(err)
+            return res.status(500).json("Error")
+        }
+        if(data.length > 0){
+            return res.status(200).json(data)
+        }
+        else{
+            return res.status(400).json({message: "Failed to fetch data"})
+        }
+    })
+})
+
+app.get('/pay/:id', (req,res)=>{
+    const payID = req.params.id
+    const sql = "SELECT Houses.*, tenants.id AS tenant_id, tenants.name,tenants.phone,tenants.move_in FROM tenants JOIN Houses ON tenants.house_id = Houses.id WHERE tenants.id = ?"
+    db.query(sql, [payID], (err,data)=>{
+        if(err){
+            console.log(err)
+            return res.status(500).json("Error")
+        }
+        if(data.length > 0){
+            return res.status(200).json(data)
+        }
+        else{
+            return res.status(200).json({message: "Failed to get data"})
+        }
+    })
+})
+
+app.get('/properties', (req,res)=>{
+    const name = req.session.name;
+    if(!name) return res.json({valid: false, message: "Not logged in"})
+        const sql = "SELECT Houses.*,  tenants.id as tenant_id, tenants.name,tenants.phone,tenants.move_in FROM tenants JOIN Houses ON tenants.house_id = Houses.id WHERE tenants.name = ?"
+
+    db.query(sql, [name], (err,data)=>{
+        if(err){
+            console.log(err)
+            return res.status(500).json("Error")
+        }
+        return res.status(200).json(data)
+    })
+})
+
+app.post('/pay', (req,res)=>{
+    const sql = "INSERT INTO payments(`tenant_id`, `amount`, `month_paid`, `method`, `payment_date`) VALUES(?,?,?,?,?)"
+    const values = [
+        req.body.tenant_id,
+        req.body.amount,
+        req.body.month_paid,
+        req.body.method,
+        req.body.payment_date
+    ]
+    db.query(sql, values, (err,data)=>{
+        if(err){
+            console.log(err)
+            return res.status(500).json("Error")
+        }
+        return res.status(200).json(data)
+    })
+})
+
 app.listen(PORT, ()=>{
     console.log(`Server running on ${PORT}`)
 })

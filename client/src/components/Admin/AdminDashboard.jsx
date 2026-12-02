@@ -122,7 +122,7 @@ const AdminDashboard = () => {
                   <td>{tenant.house_id}</td>
                   <td>{new Date(tenant.move_in).toLocaleDateString('en-GB')}</td>
                   <td>
-                    <Link to={`/admindelete/${tenant.tenant_id}`} className='btn btn-danger'>Delete</Link>
+                    <Link to={`/admindelete/${tenant.tenant_id}`} onClick={()=>{confirm("Do you want to delete this tenant?")}} className='btn btn-danger'>Delete</Link>
                   </td>
                 </tr>
               </tbody>
@@ -153,7 +153,7 @@ const AdminDashboard = () => {
                     <td>{houses.status}</td>
                     <td className='d-flex gap-3'>
                       <Link to={`/housesedit/${houses.id}`} className='btn btn-warning'>Edit</Link>
-                      <Link to={`/housesdelete/${houses.id}`}className='btn btn-danger'>Delete</Link>
+                      <Link to={`/housesdelete/${houses.id}`} onClick={()=>{confirm("Do you want to delete this house?")}} className='btn btn-danger'>Delete</Link>
                     </td>
                   </tr>
                 </tbody>
